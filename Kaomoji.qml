@@ -253,14 +253,14 @@ Item {
         anchors.leftMargin: card.contentLeftInset
         spacing: root.contentSpacing
 
-        RowLayout {
+        Row {
           width: parent.width
           height: root.headerHeight
           spacing: Style.spacing.md
 
           Text {
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignVCenter
+            width: parent.width - matchLabel.width - (visible ? Style.spacing.md : 0)
+            anchors.verticalCenter: parent.verticalCenter
             text: root.filterText || "Search kaomoji…"
             color: root.foreground
             opacity: root.filterText ? 1 : 0.58
@@ -270,7 +270,8 @@ Item {
           }
 
           Text {
-            Layout.alignment: Qt.AlignVCenter
+            id: matchLabel
+            anchors.verticalCenter: parent.verticalCenter
             visible: root.filterText !== ""
             text: displayModel.count + (displayModel.count === 1 ? " match" : " matches")
             color: root.foreground
