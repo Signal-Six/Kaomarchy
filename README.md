@@ -11,7 +11,7 @@ behavior as the built-in Emoji menu.
 - Search by the kaomoji itself, category, Japanese tag, or romaji reading — try `cat`, `cute`, `ねこ`, `love`
 - Full keyboard navigation: type to filter, arrows / PgUp / PgDn to move, Enter to insert, Esc to clear/close
 - Mouse support: hover to select, click to insert
-- No network access at runtime; no dependencies beyond `wl-clipboard` and `wtype` (already required by the built-in emoji menu)
+- No network access at runtime; no dependencies beyond `wl-clipboard`, `wtype`, `hyprctl` and `jq` (already required by the built-in emoji menu / Hyprland)
 
 ## Install
 
@@ -75,17 +75,29 @@ cells) and merges duplicate texts, keeping the richest keyword set.
 
 ## How insertion works
 
-On selection, Kaomarchy runs `kaomoji-insert.sh`:
+On selection, Kaomarchy runs `kaomoji-insert.sh`, which first decides
+deterministically whether there is a real window to paste into, then acts:
 
-1. If a visible, input-accepting window is focused: it puts the kaomoji on
-   the Wayland clipboard as *sensitive* content, synthesizes `Shift+Insert`
-   with `wtype` so the focused app pastes it, then kills the clipboard
-   process so the sensitive entry is reaped.
-2. If there is no focused window to paste into: it leaves the kaomoji on the
-   regular clipboard so you can grab it manually (nothing is dropped).
+- **Paste into a focused field** — if a visible, mapped, input-accepting
+  window is on the *active* workspace, it puts the kaomoji on the Wayland
+  clipboard as *sensitive* content, synthesizes `Shift+Insert` with `wtype`
+  so the focused app pastes it, then kills the clipboard process so the
+  sensitive entry is reaped.
+- **Clipboard fallback** — if the active workspace is blank (nothing to
+  paste into), it leaves the kaomoji on the regular clipboard so you can
+  paste it wherever you go next. The first-party emoji menu does nothing in
+  this case; Kaomarchy deliberately keeps the clip.
 
-Same type-into-field mechanism as the first-party emoji menu, with a
-clipboard fallback for the no-window case.
+The routing is deliberate: Hyprland leaves windows on *other* workspaces
+marked visible and input-accepting, so a plain "is something focused?" check
+misfires on a blank workspace (it sees a window that is actually parked
+elsewhere) and would drop the kaomoji. Kaomarchy therefore checks
+`hyprctl clients -j` against the active workspace id (`hyprctl
+activeworkspace -j`) with `jq`. The overlay itself is a layer-shell surface
+and never appears in that list, so it can't pollute the decision. All three
+calls are read-only and only run at selection time — no daemon, no lingering
+process. `jq` + `hyprctl` are used for routing; without either, it falls back
+to the simpler `activewindow` heuristic (no fallback clip guarantee).
 
 ## Files
 
