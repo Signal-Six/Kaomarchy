@@ -52,7 +52,12 @@ Item {
   property int columns: Math.max(1, Math.floor((cardWidth - contentMargin * 2) / cellWidth))
 
   function pluginDir() {
-    return Qt.resolvedUrl(".").replace(/\/[^/]*$/, "")
+    // manifest.__sourceDir is injected by the plugin registry (same source
+    // the FileView dataset path uses); the install path is the fallback.
+    // (Qt.resolvedUrl(".") returns a QUrl object — not string-methodable.)
+    return (root.manifest && root.manifest.__sourceDir)
+      ? root.manifest.__sourceDir
+      : Quickshell.env("HOME") + "/.config/omarchy/plugins/signal-six.kaomarchy"
   }
 
   function open(payloadJson) {
@@ -161,7 +166,9 @@ Item {
   function applySelected(text) {
     if (!text) return
     root.dismiss()
-    Quickshell.execDetached([pluginDir() + "/kaomoji-insert.sh", text])
+    // Invoke through bash: the plugin dir may not keep the executable bit
+    // after re-extraction/clone, and a failed direct spawn is silent.
+    Quickshell.execDetached(["bash", pluginDir() + "/kaomoji-insert.sh", text])
   }
 
   ListModel { id: displayModel }
@@ -312,6 +319,10 @@ Item {
 
               Text {
                 text: parent.kaomoji
+                // Kaomoji are monochrome text (unlike colored emoji), so they
+                // inherit Text.color — explicitly bind the menu foreground
+                // (near-white in dark themes) so they never render black.
+                color: hasCursor ? root.selectedText : root.foreground
                 font.family: root.kaomojiFont
                 font.pixelSize: Style.font.display
                 anchors.verticalCenter: parent.verticalCenter

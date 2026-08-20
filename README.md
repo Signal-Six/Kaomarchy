@@ -77,12 +77,15 @@ cells) and merges duplicate texts, keeping the richest keyword set.
 
 On selection, Kaomarchy runs `kaomoji-insert.sh`:
 
-1. Puts the kaomoji on the Wayland clipboard as *sensitive* content.
-2. Synthesizes `Shift+Insert` into the focused app with `wtype`.
-3. Kills the clipboard process, so the sensitive entry is reaped.
+1. If a visible, input-accepting window is focused: it puts the kaomoji on
+   the Wayland clipboard as *sensitive* content, synthesizes `Shift+Insert`
+   with `wtype` so the focused app pastes it, then kills the clipboard
+   process so the sensitive entry is reaped.
+2. If there is no focused window to paste into: it leaves the kaomoji on the
+   regular clipboard so you can grab it manually (nothing is dropped).
 
-Same mechanism as the first-party emoji menu, so anything the emoji menu
-works in, Kaomarchy works in.
+Same type-into-field mechanism as the first-party emoji menu, with a
+clipboard fallback for the no-window case.
 
 ## Files
 
