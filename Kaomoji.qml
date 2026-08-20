@@ -38,8 +38,8 @@ Item {
   readonly property int cornerRadius: Style.cornerRadius
   property string fontFamily: Style.font.menuFamily
   // Kaomoji are built from half-width katakana, box-drawing and modifier
-  // letters that the menu font often lacks; fall back to a CJK face.
-  readonly property var kaomojiFont: [Style.font.menuFamily, "Noto Sans CJK JP", "Noto Sans Mono CJK JP", "monospace"]
+  // letters the menu font may lack; use a single CJK family as the face.
+  readonly property string kaomojiFont: "Noto Sans CJK JP"
   property int contentMargin: Style.spacing.panelPadding
   property int headerHeight: Math.max(Style.space(34), Style.font.title + Style.spacing.controlPaddingY * 2)
   property int contentSpacing: Style.spacing.md
@@ -166,8 +166,13 @@ Item {
 
   ListModel { id: displayModel }
 
+  // FileView.path wants an absolute filesystem path in this shell build
+  // (Quickshell.path is not callable here). __sourceDir is injected by the
+  // plugin registry; the install path is the fallback.
   FileView {
-    path: Quickshell.path("kaomoji.json")
+    path: (root.manifest && root.manifest.__sourceDir)
+      ? root.manifest.__sourceDir + "/kaomoji.json"
+      : Quickshell.env("HOME") + "/.config/omarchy/plugins/signal-six.kaomarchy/kaomoji.json"
     onLoaded: root.loadKaomoji(text())
   }
   PanelWindow {
@@ -307,13 +312,13 @@ Item {
 
               Text {
                 text: parent.kaomoji
-                font.families: root.kaomojiFont
+                font.family: root.kaomojiFont
                 font.pixelSize: Style.font.display
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.left: parent.left
                 anchors.right: parent.right
-                leftMargin: Style.space(8)
-                rightMargin: Style.space(8)
+                leftPadding: Style.space(8)
+                rightPadding: Style.space(8)
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
               }
@@ -345,7 +350,7 @@ Item {
               text: "(・_・)"
               color: root.selectedText
               opacity: 0.8
-              font.families: root.kaomojiFont
+              font.family: root.kaomojiFont
               font.pixelSize: Style.font.displayLarge
               horizontalAlignment: Text.AlignHCenter
               width: parent.width
