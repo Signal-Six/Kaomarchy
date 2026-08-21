@@ -1,0 +1,29 @@
+{
+  "schema": "kaomarchy.dataset-source/1",
+  "upstream": {
+    "repository": "https://github.com/kaomojikan/kaomoji-data",
+    "commit": "60c92ea4e85279ad42ff525e9a40464ebeb1003e",
+    "branchAtPinTime": "main",
+    "commitDate": "2026-06-08T04:03:26Z",
+    "license": "MIT (see LICENSE-UPSTREAM)",
+    "files": {
+      "kaomoji.json": {
+        "sha256": "22721e1b31d60fee5a9bd9f26c8639ab4efee2e6c01cec3f674f0e0d1d3aea2b",
+        "gitBlobSha": "86189cb48575c8ee328c69a7d206ae892a95c6ad"
+      },
+      "categories.json": {
+        "sha256": "5b6c3f00d8ee35733f20238ee887cf85839217746051e1d644f497a432330a0b",
+        "gitBlobSha": "35d70b4595238bc74d8f5c43a147dae63e12d7ad"
+      }
+    }
+  },
+  "built": {
+    "output": "kaomoji.json",
+    "builder": "build/build_kaomoji_dataset.py",
+    "entries": 1661,
+    "sourceEntries": 1808,
+    "droppedMultiline": 47,
+    "mergedDuplicates": 100,
+    "builtAt": "2026-08-21T12:58:59Z"
+  }
+}

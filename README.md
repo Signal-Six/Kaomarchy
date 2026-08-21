@@ -30,7 +30,7 @@ inside the `{ … }` object, next to the existing `trigger.emoji` row:
 
 ```jsonc
 "trigger.kaomoji": {
-  "icon": "",
+  "icon": "",
   "label": "Kaomoji",
   "aliases": ["kaomoji", "emoticon", "emoticons", "japanese emoticons", "顔文字"],
   "description": "Japanese emoticon picker",
@@ -59,16 +59,29 @@ omarchy plugin update            # fast-forward pull of installed plugins
 omarchy plugin remove signal-six.kaomarchy
 ```
 
+## Dataset provenance
+
+`kaomoji.json` is committed, so the plugin works offline forever and its
+content is reviewable as part of this repository. Its exact upstream
+provenance is recorded in [`build/dataset-source.json`](build/dataset-source.json):
+
+- Repository: [`kaomojikan/kaomoji-data`](https://github.com/kaomojikan/kaomoji-data) (MIT, see [LICENSE-UPSTREAM](LICENSE-UPSTREAM))
+- Full 40-character upstream commit (no mutable branches or tags)
+- Commit date, and the SHA-256 + git blob object id of every upstream file
+
+The builder (`build/build_kaomoji_dataset.py`) is fail-closed: it accepts
+only a full commit SHA, verifies fetched content against GitHub's tree for
+that exact commit, and cross-checks SHA-256 hashes against the provenance
+record. Any mismatch aborts the build. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for the pinned refresh procedure.
+
 ## Refreshing the dataset
 
-The dataset is committed, so the plugin works offline forever. To refresh
-from upstream:
-
-```sh
-git clone --depth 1 https://github.com/kaomojikan/kaomoji-data /tmp/kaomoji-data
-python3 build/build_kaomoji_dataset.py --src-dir /tmp/kaomoji-data --out kaomoji.json
-node build/test_search.js   # sanity-check the filter logic
-```
+To rebuild the dataset from upstream, follow the pinned-commit procedure in
+[CONTRIBUTING.md](CONTRIBUTING.md). The short version: an upstream refresh is
+a *new full commit SHA → rebuild → new `kaomoji.json` + new
+`build/dataset-source.json` → new plugin commit*; the builder refuses to
+process any other upstream content.
 
 The builder drops multi-line ASCII-art faces (they don't fit fixed-height
 cells) and merges duplicate texts, keeping the richest keyword set.
@@ -108,7 +121,8 @@ to the simpler `activewindow` heuristic (no fallback clip guarantee).
 | `KaomojiSearch.js` | Parse + filter logic (QML-importable, Node-testable) |
 | `kaomoji.json` | Bundled dataset: `{"k": "<kaomoji>", "s": "<search text>"}` |
 | `kaomoji-insert.sh` | Clipboard + synthesized-paste inserter |
-| `build/build_kaomoji_dataset.py` | Dataset builder from kaomoji-data |
+| `build/build_kaomoji_dataset.py` | Dataset builder from kaomoji-data (pinned, fail-closed) |
+| `build/dataset-source.json` | Upstream provenance: pinned commit, dates, SHA-256 hashes |
 | `build/test_search.js` | Node smoke tests for the filter logic |
 
 ## License
